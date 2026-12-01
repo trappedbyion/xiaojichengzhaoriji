@@ -700,6 +700,7 @@ function tick() {
   if (elapsed >= dur) finishBar(run);
 }
 function finishBar(b) {
+  b.status = "done";   // 立即标记完成，避免 tick 每秒重复触发打分弹窗、重置打分
   nativeCall("vibrate", 1000);
   try { if (navigator.vibrate) navigator.vibrate([300, 100, 300]); } catch (e) {}
   openScore(b);

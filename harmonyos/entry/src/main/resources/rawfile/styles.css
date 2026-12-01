@@ -175,7 +175,7 @@ b { color: var(--ink); }
 .modal h2 { margin: 0 0 6px; font-size: 18px; }
 .score-row { display: flex; align-items: center; justify-content: space-between; margin: 16px 0; }
 .stars { display: flex; gap: 6px; }
-.stars .st { font-size: 26px; color: #d5dad7; cursor: pointer; }
+.stars .st { display: inline-block; font-size: 30px; color: #d5dad7; cursor: pointer; padding: 6px 8px; line-height: 1; touch-action: manipulation; user-select: none; }
 .stars .st.on { color: #f2b705; }
 
 /* ===== 日历 ===== */
