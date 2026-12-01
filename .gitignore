@@ -1,0 +1,11 @@
+# 鸿蒙构建产物
+.idea/
+.hvigor/
+build/
+oh_modules/
+local.properties
+node_modules/
+
+# 系统文件
+.DS_Store
+Thumbs.db

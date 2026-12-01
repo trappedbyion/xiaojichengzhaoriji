@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2f9e44">
+<meta name="description" content="用金币代表时间，安排长期/单次/生活任务，克服懒惰">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>金币自律 · 每日计划</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ===== 顶部金币栏 ===== -->
+  <header class="topbar">
+    <button class="icon-btn" id="btn-menu" aria-label="菜单">☰</button>
+    <div class="coin-stat brown">
+      <span class="coin brown"></span>
+      <div class="stat-text">
+        <span class="stat-num" id="coin-brown-total">0</span>
+        <span class="stat-label">累计总时间(h) · 日均 <b id="coin-brown-avg">0</b></span>
+      </div>
+    </div>
+    <div class="coin-stat green">
+      <span class="coin green"></span>
+      <div class="stat-text">
+        <span class="stat-num" id="coin-green-done">0</span>
+        <span class="stat-label">今日已完成 / 计划 <b id="coin-green-total">0</b> (h)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 菜单抽屉 ===== -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-head">
+      <span id="drawer-date">今日</span>
+      <button class="icon-btn" id="btn-close-drawer">✕</button>
+    </div>
+    <button class="drawer-item" data-nav="execute">📋 今日计划 / 执行</button>
+    <button class="drawer-item" data-nav="review">🌙 晚间复盘</button>
+    <button class="drawer-item" data-nav="calendar">📅 自律日历</button>
+    <button class="drawer-item" data-nav="stats">📈 长期统计</button>
+    <button class="drawer-item" data-nav="library">🗂️ 任务库（大树/闪电/雨露）</button>
+    <button class="drawer-item" data-nav="settings">⚙️ 设置</button>
+  </div>
+  <div class="drawer-mask" id="drawer-mask"></div>
+
+  <main class="app">
+    <!-- 晨间金币页 -->
+    <section class="screen" id="screen-morning">
+      <div class="screen-head">
+        <h1>☀️ 早上好</h1>
+        <p class="muted">今天可支配 <b id="morning-n">8</b> 小时，先收下你的金币吧</p>
+      </div>
+      <div class="coin-field" id="coin-field"></div>
+      <p class="hint" id="morning-hint">👆 双击空白处，收起金币</p>
+      <button class="btn primary hidden" id="btn-morning-done">收好了，开始规划 →</button>
+    </section>
+
+    <!-- 今日规划 -->
+    <section class="screen" id="screen-plan">
+      <div class="screen-head">
+        <h1>🗓️ 今日规划</h1>
+        <p class="muted">把 <b id="plan-n">8</b> 枚金币分给四件事 · 剩余 <b id="plan-remain">8</b></p>
+      </div>
+      <div class="task-bars">
+        <button class="taskbar long" id="bar-long">
+          <span class="taskbar-ico">🌳</span>
+          <span class="taskbar-name">大树</span>
+          <span class="taskbar-sub">长期项目</span>
+          <span class="taskbar-coins" id="bar-long-coins">0 币</span>
+        </button>
+        <button class="taskbar single" id="bar-single">
+          <span class="taskbar-ico">⚡</span>
+          <span class="taskbar-name">闪电</span>
+          <span class="taskbar-sub">单次急事</span>
+          <span class="taskbar-coins" id="bar-single-coins">0 币</span>
+        </button>
+        <button class="taskbar life" id="bar-life">
+          <span class="taskbar-ico">💧</span>
+          <span class="taskbar-name">雨露</span>
+          <span class="taskbar-sub">生活健康</span>
+          <span class="taskbar-coins" id="bar-life-coins">1 币</span>
+        </button>
+        <button class="taskbar puzzle" id="bar-puzzle">
+          <span class="taskbar-ico">🧩</span>
+          <span class="taskbar-name">拼图</span>
+          <span class="taskbar-sub">月度任务</span>
+          <span class="taskbar-coins" id="bar-puzzle-coins">0 币</span>
+        </button>
+      </div>
+      <div class="sticky-bottom">
+        <div class="remain-bar" id="plan-remain-bar">今日剩余 <b>8</b> 枚金币</div>
+        <button class="btn primary" id="btn-launch">🚀 启动</button>
+      </div>
+    </section>
+
+    <!-- 大树分配 -->
+    <section class="screen" id="screen-long">
+      <div class="screen-head">
+        <h1>🌳 大树（长期项目）</h1>
+        <p class="muted">右划 +1 币 · 左划 −1 币 · 今日剩余 <b id="long-remain">8</b></p>
+      </div>
+      <div class="list" id="long-list"></div>
+      <div class="sticky-bottom">
+        <button class="btn primary" id="btn-long-done">完成</button>
+      </div>
+    </section>
+
+    <!-- 子任务分配 -->
+    <section class="screen" id="screen-subtask">
+      <div class="screen-head">
+        <h1 id="subtask-title">子任务分配</h1>
+        <p class="muted">把 <b id="subtask-budget">0</b> 枚金币分给子任务 · 剩余 <b id="subtask-remain">0</b></p>
+      </div>
+      <div class="list" id="subtask-list"></div>
+      <div class="sticky-bottom">
+        <button class="btn primary" id="btn-subtask-done">完成</button>
+      </div>
+    </section>
+
+    <!-- 闪电分配 -->
+    <section class="screen" id="screen-single">
+      <div class="screen-head">
+        <h1>⚡ 闪电（单次急事）</h1>
+        <p class="muted">今日剩余 <b id="single-remain">8</b></p>
+      </div>
+      <div class="list" id="single-list"></div>
+      <div class="add-row">
+        <input id="single-custom-input" type="text" placeholder="自定义：例如 去交发票">
+        <button class="btn small" id="btn-single-add">添加</button>
+      </div>
+      <div class="sticky-bottom">
+        <button class="btn primary" id="btn-single-done">完成</button>
+      </div>
+    </section>
+
+    <!-- 雨露分配 -->
+    <section class="screen" id="screen-lifestyle">
+      <div class="screen-head">
+        <h1>💧 雨露（生活健康）</h1>
+        <p class="muted">整类一枚金币数（≥1）· 右划 +1 · 左划 −1 · 今日剩余 <b id="life-remain">8</b></p>
+      </div>
+      <div class="lifestyle-coins-row">
+        <span class="muted">整类金币：</span>
+        <button class="stepper" id="life-minus">−</button>
+        <span class="big-coin" id="life-coins">1</span>
+        <button class="stepper" id="life-plus">＋</button>
+        <span class="coin green"></span>
+      </div>
+      <div class="list" id="lifestyle-list"></div>
+      <div class="sticky-bottom">
+        <button class="btn primary" id="btn-lifestyle-done">完成</button>
+      </div>
+    </section>
+
+    <!-- 拼图分配 -->
+    <section class="screen" id="screen-puzzle">
+      <div class="screen-head">
+        <h1>🧩 拼图（月度任务）</h1>
+        <p class="muted">右划 +1 币 · 左划 −1 币 · 今日剩余 <b id="puzzle-remain">8</b></p>
+      </div>
+      <div class="list" id="puzzle-list"></div>
+      <div class="sticky-bottom">
+        <button class="btn primary" id="btn-puzzle-done">完成</button>
+      </div>
+    </section>
+
+    <!-- 执行页 -->
+    <section class="screen" id="screen-execute">
+      <div class="screen-head">
+        <h1>📋 执行计划</h1>
+        <p class="muted">拖拽排序 · 左划显示「开始」· 每格 1 小时</p>
+      </div>
+      <div class="list" id="execute-list"></div>
+      <div class="rain-block" id="lifestyle-block">
+        <div class="rain-head">💧 雨露（随时勾选完成）</div>
+        <div id="lifestyle-check-list"></div>
+      </div>
+      <div class="sticky-bottom">
+        <button class="btn ghost" id="btn-goto-review">🌙 提前进入复盘</button>
+      </div>
+    </section>
+
+    <!-- 晚间复盘 -->
+    <section class="screen" id="screen-review">
+      <div class="screen-head">
+        <h1>🌙 晚间复盘</h1>
+        <p class="muted">今日有效时间与总结</p>
+      </div>
+      <div class="card" id="review-tasks"></div>
+      <div class="card">
+        <div class="label">本月坚持日历</div>
+        <div class="cal" id="review-cal"></div>
+      </div>
+      <div class="card">
+        <div class="label">今日总结</div>
+        <textarea id="review-summary" rows="2" placeholder="今天比昨天进步了什么…"></textarea>
+      </div>
+      <div class="card">
+        <div class="label">明日提示</div>
+        <textarea id="review-tip" rows="2" placeholder="给明天自己的话…"></textarea>
+      </div>
+      <div class="card">
+        <div class="label">预测明天可支配时间（点第 N 枚金币 = N 小时）</div>
+        <div class="coin-pick" id="tomorrow-pick"></div>
+        <div class="muted" id="tomorrow-label">明天：8 小时</div>
+      </div>
+      <div class="sticky-bottom">
+        <button class="btn primary" id="btn-review-save">✅ 完成复盘</button>
+      </div>
+    </section>
+
+    <!-- 自律日历 -->
+    <section class="screen" id="screen-calendar">
+      <div class="screen-head">
+        <h1>📅 自律日历</h1>
+        <p class="muted">点日期查看当天任务与有效时间</p>
+      </div>
+      <div class="card" id="calendar-nav"></div>
+      <div class="card" id="calendar-detail"></div>
+    </section>
+
+    <!-- 长期统计 -->
+    <section class="screen" id="screen-stats">
+      <div class="screen-head">
+        <h1>📈 长期统计</h1>
+        <p class="muted">总有效 / 总计划 · 日平均 · 随时间折线</p>
+      </div>
+      <div class="card" id="stats-summary"></div>
+      <div class="card">
+        <div class="label">有效时间折线图（小时/日）</div>
+        <canvas id="stats-chart" width="640" height="280"></canvas>
+        <div class="chart-legend" id="chart-legend"></div>
+      </div>
+    </section>
+
+    <!-- 任务库 -->
+    <section class="screen" id="screen-library">
+      <div class="screen-head"><h1>🗂️ 任务库</h1></div>
+      <div class="card">
+        <div class="label">🌳 大树（长期项目）</div>
+        <div id="lib-long"></div>
+        <div class="add-row">
+          <input id="lib-long-input" type="text" placeholder="新增长期项目，如 量子模拟项目">
+          <button class="btn small" id="btn-lib-long-add">添加</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label">⚡ 闪电常见单次任务</div>
+        <div id="lib-single"></div>
+        <div class="add-row">
+          <input id="lib-single-input" type="text" placeholder="新增常见单次任务">
+          <button class="btn small" id="btn-lib-single-add">添加</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label">💧 雨露（生活健康）</div>
+        <div id="lib-life"></div>
+        <div class="add-row">
+          <input id="lib-life-input" type="text" placeholder="新增生活健康任务">
+          <button class="btn small" id="btn-lib-life-add">添加</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label">🧩 拼图（月度任务）</div>
+        <div id="lib-puzzle"></div>
+        <div class="add-row">
+          <input id="lib-puzzle-input" type="text" placeholder="名称，如 读完《xxx》">
+          <input id="lib-puzzle-date" type="date" style="flex:none;width:150px;">
+        </div>
+        <div class="muted" style="font-size:11px;margin-bottom:8px;">设立日期留空则默认今天（从那天起算第 1 天，每 7 天至少 3 小时）</div>
+        <button class="btn small" id="btn-lib-puzzle-add">添加拼图</button>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="screen" id="screen-settings">
+      <div class="screen-head"><h1>⚙️ 设置</h1></div>
+      <div class="card">
+        <div class="switch-row"><span>测试加速（1 小时 = 1 分钟）</span><div class="sw" id="sw-test"></div></div>
+        <div class="switch-row"><span>晨间启动时间</span><span id="set-morning">08:00 ▶</span></div>
+        <div class="switch-row"><span>晚间复盘时间</span><span id="set-evening">22:00 ▶</span></div>
+      </div>
+      <div class="card">
+        <div class="label">☁️ 云同步（Supabase）</div>
+        <div class="sync-row">
+          <input id="sync-code-input" type="text" placeholder="同步码（两台设备填相同，建议长且随机）">
+          <button class="btn small" id="btn-sync-save">保存</button>
+        </div>
+        <div class="sync-row"><input id="sync-url-input" type="text" placeholder="Supabase URL（如已内置可留空）"></div>
+        <div class="sync-row"><input id="sync-key-input" type="text" placeholder="anon public key（如已内置可留空）"></div>
+        <div class="switch-row"><span>启用云同步</span><div class="sw" id="sw-sync"></div></div>
+        <div class="muted" id="sync-status" style="margin-top:6px;">未启用</div>
+        <button class="btn ghost" id="btn-sync-now" style="margin-top:8px;">🔄 立即同步</button>
+      </div>
+      <div class="card">
+        <div class="label">危险操作</div>
+        <button class="btn ghost danger" id="btn-reset">清空全部数据（重新开始）</button>
+      </div>
+      <div class="card muted">
+        提示：本页为网页版（PWA），可「添加到主屏幕」。自动弹窗+铃声+覆盖权限+亮屏监测将在原生安卓打包后完整提供。
+      </div>
+    </section>
+  </main>
+
+  <!-- 打分弹窗 -->
+  <div class="modal-mask hidden" id="score-mask">
+    <div class="modal">
+      <h2>⏰ 时间到！给自己打分</h2>
+      <p class="muted" id="score-task-name"></p>
+      <div class="muted" id="score-distract"></div>
+      <div class="score-row">
+        <span>专注度</span>
+        <div class="stars" id="score-focus"></div>
+      </div>
+      <div class="score-row">
+        <span>实际完成度</span>
+        <div class="stars" id="score-completion"></div>
+      </div>
+      <button class="btn primary" id="btn-score-save">提交打分</button>
+    </div>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div class="modal-mask hidden" id="modal-mask">
+    <div class="modal">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
